@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Orçamento</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .resumo {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+    }
+    .resumo div {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      width: 30%;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .nova-transacao {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #4CAF50;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #fff;
+      padding: 12px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .positivo { color: green; }
+    .negativo { color: red; }
+  </style>
+</head>
+<body>
+
+  <h1>Meu Orçamento</h1>
+
+  <div class="resumo">
+    <div>
+      <h4>Receitas</h4>
+      <p id="valor-receitas">R$ 0.00</p>
+    </div>
+    <div>
+      <h4>Despesas</h4>
+      <p id="valor-despesas">R$ 0.00</p>
+    </div>
+    <div>
+      <h4>Saldo</h4>
+      <p id="valor-saldo">R$ 0.00</p>
+    </div>
+  </div>
+
+  <div class="nova-transacao">
+    <h3>Adicionar Transação</h3>
+    <input type="text" id="input-descricao" placeholder="Descrição" />
+    <input type="number" id="input-valor" placeholder="Valor (ex: 150 ou -50)" />
+    <button id="btn-adicionar">Adicionar</button>
+  </div>
+
+  <h3>Histórico de Transações</h3>
+  <ul id="lista-transacoes"></ul>
+
+  <script>
+    let transacoes = JSON.parse(localStorage.getItem("transacoes")) || [];
+
+    const lista = document.getElementById("lista-transacoes");
+    const receitasTela = document.getElementById("valor-receitas");
+    const despesasTela = document.getElementById("valor-despesas");
+    const saldoTela = document.getElementById("valor-saldo");
+
+    document.getElementById("btn-adicionar").addEventListener("click", () => {
+      const desc = document.getElementById("input-descricao").value.trim();
+      const valor = Number(document.getElementById("input-valor").value);
+
+      if (!desc || !valor) {
+        alert("Preencha a descrição e o valor corretamente!");
+        return;
+      }
+
+      const nova = { id: Date.now(), desc, valor };
+      transacoes.push(nova);
+      salvar();
+      atualizarTela();
+
+      document.getElementById("input-descricao").value = "";
+      document.getElementById("input-valor").value = "";
+    });
+
+    function salvar() {
+      localStorage.setItem("transacoes", JSON.stringify(transacoes));
+    }
+
+    function atualizarTela() {
+      lista.innerHTML = "";
+      let receitas = 0;
+      let despesas = 0;
+
+      transacoes.forEach((t) => {
+        if (t.valor > 0) receitas += t.valor;
+        else despesas += t.valor;
+
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${t.desc}</span>
+          <span class="${t.valor > 0 ? "positivo" : "negativo"}">R$ ${t.valor.toFixed(2)}</span>
+        `;
+        lista.appendChild(li);
+      });
+
+      receitasTela.textContent = "R$ " + receitas.toFixed(2);
+      despesasTela.textContent = "R$ " + despesas.toFixed(2);
+      saldoTela.textContent = "R$ " + (receitas + despesas).toFixed(2);
+    }
+
+    atualizarTela();
+  </script>
+
+</body>
+</html>
